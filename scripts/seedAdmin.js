@@ -11,6 +11,7 @@ const WEAK_PASSWORDS = new Set([
   "admin",
   "admin123",
   "qwerty",
+  "choose_a_strong_password",
   "replace_with_a_strong_admin_password_min_8_chars",
 ]);
 

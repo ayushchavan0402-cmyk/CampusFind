@@ -31,7 +31,12 @@ async function seedDatabase({ closeConnection = true } = {}) {
     User.deleteMany({}),
   ]);
 
-  const adminPassword = process.env.ADMIN_PASSWORD || "CfAdmin#2026!9vK4";
+  const adminPassword = String(process.env.ADMIN_PASSWORD || "");
+  if (!adminPassword || adminPassword.length < 8) {
+    throw new Error(
+      "ADMIN_PASSWORD must be set in .env (min 8 chars) before running scripts/seed.js."
+    );
+  }
   const [adminPw, studentPw] = await Promise.all([
     bcrypt.hash(adminPassword, 10),
     bcrypt.hash("1234", 10),
