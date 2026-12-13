@@ -18,7 +18,7 @@ A full-stack College Lost & Found management portal built with **Node.js, Expres
    npm install
    ```
 2. **Configure environment variables**
-   Copy `.env.example` to `.env` and fill in `MONGO_URI`, `JWT_SECRET`, `ADMIN_PRN`, and `ADMIN_PASSWORD`.
+   Copy `.env.example` to `.env` and fill in `MONGO_URI`, `JWT_SECRET`, `ADMIN_PRN`, `ADMIN_PASSWORD`, plus `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` (recommended for persistent image storage on Render).
 3. **Seed accounts & migrate legacy data (if upgrading)**
    ```powershell
    npm run seed:admin

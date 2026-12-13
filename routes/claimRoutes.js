@@ -37,7 +37,7 @@ router.post(
   "/",
   protect,
   claimUploadLimiter,
-  upload.single("proofFile"),
+  upload.single("proofFile", { folder: "campusfind/claims" }),
   submitClaimValidation,
   validateRequest,
   claimController.submitClaim

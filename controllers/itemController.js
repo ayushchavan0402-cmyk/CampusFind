@@ -1,5 +1,3 @@
-const fs = require("fs");
-const path = require("path");
 const LostItem = require("../models/LostItem");
 const FoundItem = require("../models/FoundItem");
 const Claim = require("../models/Claim");
@@ -7,6 +5,7 @@ const DiscrepancyCase = require("../models/DiscrepancyCase");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
 const { AppError } = require("../middleware/errorHandler");
+const { removeUploadedFile } = require("../middleware/upload");
 const { recordAudit } = require("../utils/audit");
 const {
   computeMatchScore,
@@ -16,13 +15,9 @@ const {
 
 const MAX_REPORTS_PER_DAY = 5;
 
-function removeUploadedFile(imageUrl) {
-  if (!imageUrl || !imageUrl.startsWith("/uploads/")) return;
-  const filename = path.basename(imageUrl);
-  const fullPath = path.join(__dirname, "..", "uploads", filename);
-  if (fs.existsSync(fullPath)) {
-    fs.unlink(fullPath, () => {});
-  }
+function getUploadedFileUrl(file) {
+  if (!file) return "";
+  return file.url || file.secure_url || (file.filename ? `/uploads/${file.filename}` : "");
 }
 
 function escapeRegex(str) {
@@ -445,7 +440,7 @@ exports.createLostItem = async (req, res, next) => {
       approxCash,
       cardsOrIdInside = "",
     } = req.body;
-    const image = req.file ? `/uploads/${req.file.filename}` : "";
+    const image = getUploadedFileUrl(req.file);
 
     const hasCash =
       approxCash !== undefined && approxCash !== null && String(approxCash).trim() !== "";
@@ -481,7 +476,7 @@ exports.createLostItem = async (req, res, next) => {
       },
     });
   } catch (error) {
-    if (req.file) removeUploadedFile(`/uploads/${req.file.filename}`);
+    if (req.file) removeUploadedFile(getUploadedFileUrl(req.file));
     next(error);
   }
 };
@@ -520,7 +515,7 @@ exports.createFoundItem = async (req, res, next) => {
       throw new AppError("Cash found (INR) is required when you opened the item.", 400);
     }
 
-    const image = req.file ? `/uploads/${req.file.filename}` : "";
+    const image = getUploadedFileUrl(req.file);
 
     const created = await FoundItem.create({
       reporter: req.user._id,
@@ -597,7 +592,7 @@ exports.createFoundItem = async (req, res, next) => {
       },
     });
   } catch (error) {
-    if (req.file) removeUploadedFile(`/uploads/${req.file.filename}`);
+    if (req.file) removeUploadedFile(getUploadedFileUrl(req.file));
     next(error);
   }
 };
@@ -652,7 +647,7 @@ exports.updateItem = async (req, res, next) => {
       }
       if (req.file) {
         removeUploadedFile(item.image);
-        item.image = `/uploads/${req.file.filename}`;
+        item.image = getUploadedFileUrl(req.file);
       }
 
       await item.save();
@@ -709,7 +704,7 @@ exports.updateItem = async (req, res, next) => {
       }
       if (req.file) {
         removeUploadedFile(item.image);
-        item.image = `/uploads/${req.file.filename}`;
+        item.image = getUploadedFileUrl(req.file);
       }
 
       await item.save();
@@ -736,7 +731,7 @@ exports.updateItem = async (req, res, next) => {
 
     throw new AppError("Invalid item type.", 400);
   } catch (error) {
-    if (req.file) removeUploadedFile(`/uploads/${req.file.filename}`);
+    if (req.file) removeUploadedFile(getUploadedFileUrl(req.file));
     next(error);
   }
 };

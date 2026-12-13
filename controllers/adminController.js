@@ -902,9 +902,12 @@ exports.openDiscrepancyCase = async (req, res, next) => {
     );
 
     const evidenceFiles = [];
-    if (req.file || String(evidenceNote || "").trim()) {
+    const uploadedPath = req.file
+      ? req.file.url || req.file.secure_url || (req.file.filename ? `/uploads/${req.file.filename}` : "")
+      : "";
+    if (uploadedPath || String(evidenceNote || "").trim()) {
       evidenceFiles.push({
-        path: req.file ? `/uploads/${req.file.filename}` : "",
+        path: uploadedPath,
         note: String(evidenceNote || "").trim(),
         uploadedAt: new Date(),
       });
@@ -1007,9 +1010,12 @@ exports.updateDiscrepancyCase = async (req, res, next) => {
     if (resolutionNote !== undefined) {
       caseDoc.resolutionNote = String(resolutionNote).trim();
     }
-    if (req.file || String(evidenceNote || "").trim()) {
+    const uploadedPath = req.file
+      ? req.file.url || req.file.secure_url || (req.file.filename ? `/uploads/${req.file.filename}` : "")
+      : "";
+    if (uploadedPath || String(evidenceNote || "").trim()) {
       caseDoc.evidenceFiles.push({
-        path: req.file ? `/uploads/${req.file.filename}` : "",
+        path: uploadedPath,
         note: String(evidenceNote || "").trim(),
         uploadedAt: new Date(),
       });

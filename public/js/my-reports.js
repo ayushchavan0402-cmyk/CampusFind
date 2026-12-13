@@ -195,7 +195,7 @@
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(i.image))}" alt="${window.UI.escapeHtml(i.itemName)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+                    <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(i.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${window.UI.escapeHtml(i.itemName)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
                     <div>
                       <div style="font-weight:600;">${window.UI.escapeHtml(i.itemName)}</div>
                       <div style="font-size:0.78rem;color:var(--text-muted);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${window.UI.escapeHtml(i.description)}</div>
@@ -261,7 +261,7 @@
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(i.image))}" alt="${window.UI.escapeHtml(i.itemName)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+                    <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(i.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${window.UI.escapeHtml(i.itemName)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
                     <div>
                       <div style="font-weight:600;">${window.UI.escapeHtml(i.itemName)}</div>
                       <div style="font-size:0.78rem;color:var(--text-muted);">${window.UI.escapeHtml(i.category)} • ${window.UI.escapeHtml(i.location)}</div>

@@ -233,10 +233,50 @@
     requestAnimationFrame(tick);
   }
 
+  const PLACEHOLDER_ITEM_IMAGE = "/images/placeholder-item.svg";
+
   function itemImageUrl(imgPath) {
-    if (imgPath && imgPath.trim()) return imgPath;
-    return "/images/placeholder-item.svg";
+    if (typeof imgPath === "string") {
+      const trimmed = imgPath.trim();
+      if (trimmed && trimmed !== "null" && trimmed !== "undefined") {
+        return trimmed;
+      }
+    }
+    return PLACEHOLDER_ITEM_IMAGE;
   }
+
+  function applyImageFallback(img) {
+    if (!img || img.tagName !== "IMG") return;
+    if (img.dataset.fallbackApplied === "true") return;
+    const fallback = img.dataset.fallbackSrc || PLACEHOLDER_ITEM_IMAGE;
+    if (img.getAttribute("src") === fallback) return;
+    img.dataset.fallbackApplied = "true";
+    img.classList.remove("img-blurred");
+    img.src = fallback;
+  }
+
+  function bindImageFallbacks(root = document) {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    root.querySelectorAll("img").forEach((img) => {
+      if (img.dataset.fallbackBound === "true") return;
+      img.dataset.fallbackBound = "true";
+      img.addEventListener("error", () => applyImageFallback(img));
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) {
+        applyImageFallback(img);
+      }
+    });
+  }
+
+  // Global CSP-safe capture listener so dynamically rendered <img> tags never need inline onerror=""
+  document.addEventListener(
+    "error",
+    (event) => {
+      if (event.target && event.target.tagName === "IMG") {
+        applyImageFallback(event.target);
+      }
+    },
+    true
+  );
 
   /**
    * Initialize drag-and-drop + click image upload with 5 MB & JPG/PNG/WEBP validation,
@@ -383,6 +423,7 @@
     timeAgo,
     animateCounter,
     itemImageUrl,
+    bindImageFallbacks,
     initImageDropzone,
   };
 })(window);

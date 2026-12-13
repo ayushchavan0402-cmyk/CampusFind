@@ -116,7 +116,7 @@ router.post(
   "/lost",
   protect,
   uploadLimiter,
-  upload.single("image"),
+  upload.single("image", { folder: "campusfind/items" }),
   lostItemValidation,
   validateRequest,
   itemController.createLostItem
@@ -126,14 +126,20 @@ router.post(
   "/found",
   protect,
   uploadLimiter,
-  upload.single("image"),
+  upload.single("image", { folder: "campusfind/items" }),
   foundItemValidation,
   validateRequest,
   itemController.createFoundItem
 );
 
 router.get("/:type/:id", optionalAuth, itemController.getItemById);
-router.put("/:type/:id", protect, uploadLimiter, upload.single("image"), itemController.updateItem);
+router.put(
+  "/:type/:id",
+  protect,
+  uploadLimiter,
+  upload.single("image", { folder: "campusfind/items" }),
+  itemController.updateItem
+);
 router.delete("/:type/:id", protect, itemController.deleteItem);
 
 module.exports = router;

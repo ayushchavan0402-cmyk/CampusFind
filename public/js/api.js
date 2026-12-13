@@ -12,7 +12,8 @@
     const token = getToken();
     const headers = new Headers(options.headers || {});
     const isFormData = options.body instanceof FormData;
-    const timeoutMs = typeof options.timeoutMs === "number" ? options.timeoutMs : 8000;
+    const timeoutMs =
+      typeof options.timeoutMs === "number" ? options.timeoutMs : isFormData ? 25000 : 8000;
 
     if (!isFormData && options.body && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");

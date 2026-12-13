@@ -35,7 +35,7 @@
             (item) => `
             <article class="item-card">
               <div class="item-card-media">
-                <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(item.image))}" alt="${window.UI.escapeHtml(item.itemName)}" class="${item.blurPhoto ? "img-blurred" : ""}">
+                <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(item.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${window.UI.escapeHtml(item.itemName)}" class="${item.image && item.blurPhoto ? "img-blurred" : ""}">
                 <div class="item-card-badge">${window.UI.statusBadge(item.status)}</div>
               </div>
               <div class="item-card-body">

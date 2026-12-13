@@ -79,7 +79,7 @@ router.get("/discrepancies/:id", ...adminOnly, adminController.getDiscrepancyCas
 router.post(
   "/discrepancies",
   ...adminOnly,
-  upload.single("evidenceFile"),
+  upload.single("evidenceFile", { folder: "campusfind/evidence" }),
   body("foundItemId").isMongoId().withMessage("Valid foundItemId is required."),
   validateRequest,
   adminController.openDiscrepancyCase
@@ -87,7 +87,7 @@ router.post(
 router.patch(
   "/discrepancies/:id",
   ...adminOnly,
-  upload.single("evidenceFile"),
+  upload.single("evidenceFile", { folder: "campusfind/evidence" }),
   adminController.updateDiscrepancyCase
 );
 

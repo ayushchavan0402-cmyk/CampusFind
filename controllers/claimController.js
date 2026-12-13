@@ -1,5 +1,3 @@
-const fs = require("fs");
-const path = require("path");
 const Claim = require("../models/Claim");
 const ClaimMessage = require("../models/ClaimMessage");
 const FoundItem = require("../models/FoundItem");
@@ -8,17 +6,15 @@ const DiscrepancyCase = require("../models/DiscrepancyCase");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
 const { AppError } = require("../middleware/errorHandler");
+const { removeUploadedFile } = require("../middleware/upload");
 const { recordAudit } = require("../utils/audit");
 
 const MAX_CLAIM_ATTEMPTS_PER_ITEM = 3;
 const REWARD_POINTS_PER_RETURN = 10;
 
-function removeUploadedFile(fileUrl) {
-  if (!fileUrl || !fileUrl.startsWith("/uploads/")) return;
-  const fullPath = path.join(__dirname, "..", "uploads", path.basename(fileUrl));
-  if (fs.existsSync(fullPath)) {
-    fs.unlink(fullPath, () => {});
-  }
+function getUploadedFileUrl(file) {
+  if (!file) return "";
+  return file.url || file.secure_url || (file.filename ? `/uploads/${file.filename}` : "");
 }
 
 function parseAnswers(body) {
@@ -53,7 +49,7 @@ exports.submitClaim = async (req, res, next) => {
   try {
     const foundItemId = req.body.foundItemId || req.body.itemId || req.body.foundItem;
     const answers = parseAnswers(req.body);
-    const proofFile = req.file ? `/uploads/${req.file.filename}` : "";
+    const proofFile = getUploadedFileUrl(req.file);
 
     if (!foundItemId) {
       throw new AppError("Found item ID is required.", 400);
@@ -170,7 +166,7 @@ exports.submitClaim = async (req, res, next) => {
       data: { claim: populated },
     });
   } catch (error) {
-    if (req.file) removeUploadedFile(`/uploads/${req.file.filename}`);
+    if (req.file) removeUploadedFile(getUploadedFileUrl(req.file));
     next(error);
   }
 };

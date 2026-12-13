@@ -419,3 +419,123 @@ test("Maintenance sweep marks 24h overdue and 30d unclaimed archived", async () 
   assert.equal((await FoundItem.findById(overdueItem._id)).isOverdue, true);
   assert.equal((await FoundItem.findById(oldItem._id)).status, "archived");
 });
+
+test("Cloudinary upload stores secure_url in DB, CSP allows res.cloudinary.com, and legacy/empty images remain safe", async () => {
+  const { PassThrough } = require("stream");
+  const { cloudinary } = require("../config/cloudinary");
+
+  const searchRes = await fetch(`${baseUrl}/search.html`);
+  assert.equal(searchRes.status, 200);
+  const csp = searchRes.headers.get("content-security-policy") || "";
+  assert.ok(
+    csp.includes("https://res.cloudinary.com"),
+    "CSP img-src must allow https://res.cloudinary.com"
+  );
+
+  const prevEnv = {
+    name: process.env.CLOUDINARY_CLOUD_NAME,
+    key: process.env.CLOUDINARY_API_KEY,
+    secret: process.env.CLOUDINARY_API_SECRET,
+  };
+  const origUploadStream = cloudinary.uploader.upload_stream;
+
+  const expectedSecureUrl =
+    "https://res.cloudinary.com/demo/image/upload/v1734099999/campusfind/items/hydroflask.png";
+
+  process.env.CLOUDINARY_CLOUD_NAME = "demo";
+  process.env.CLOUDINARY_API_KEY = "123456789012345";
+  process.env.CLOUDINARY_API_SECRET = "test_api_secret_value";
+
+  cloudinary.uploader.upload_stream = (_options, cb) => {
+    const stream = new PassThrough();
+    stream.on("finish", () => {
+      cb(null, {
+        secure_url: expectedSecureUrl,
+        public_id: "campusfind/items/hydroflask",
+      });
+    });
+    return stream;
+  };
+
+  try {
+    const finderAuth = await login("2024001", "1234");
+    assert.equal(finderAuth.status, 200);
+    const finderToken = finderAuth.json.data.token;
+    const today = new Date().toISOString().split("T")[0];
+
+    const fd = new FormData();
+    fd.append("itemName", "Blue HydroFlask");
+    fd.append("category", "Bottle");
+    fd.append("location", "Library");
+    fd.append("dateFound", today);
+    fd.append("currentLocation", "Admin Office");
+    fd.append("description", "Insulated blue bottle");
+    fd.append("hiddenDetails", "Small dent near bottom rim");
+    fd.append("openedByFinder", "no");
+    fd.append("declarationAccepted", "true");
+    fd.append("image", new Blob([PNG_1PX], { type: "image/png" }), "hydroflask.png");
+
+    const createRes = await fetch(`${baseUrl}/api/items/found`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${finderToken}` },
+      body: fd,
+    });
+    const createJson = await createRes.json();
+    assert.equal(createRes.status, 201);
+    assert.equal(createJson.data.item.image, expectedSecureUrl);
+    const createdId = createJson.data.item._id;
+
+    // Simulate legacy broken/empty records in DB alongside the Cloudinary item
+    const finderUser = await User.findOne({ prn: "2024001" }).lean();
+    await FoundItem.create([
+      {
+        reporter: finderUser._id,
+        itemName: "Empty Photo Notebook",
+        category: "Books",
+        description: "Notebook without image",
+        location: "Classroom",
+        dateFound: new Date(),
+        currentLocation: "Admin Office",
+        hiddenDetails: "Name written inside cover",
+        openedByFinder: false,
+        declarationAccepted: true,
+        image: "",
+        status: "received_by_admin",
+      },
+      {
+        reporter: finderUser._id,
+        itemName: "Old Ephemeral Upload Keys",
+        category: "Keys",
+        description: "Keychain from old /uploads path",
+        location: "Parking",
+        dateFound: new Date(),
+        currentLocation: "Admin Office",
+        hiddenDetails: "Blue tag on ring",
+        openedByFinder: false,
+        declarationAccepted: true,
+        image: "/uploads/item-deleted-after-redeploy.jpg",
+        status: "received_by_admin",
+      },
+    ]);
+
+    const browseRes = await fetch(`${baseUrl}/api/items?type=found&limit=20`);
+    const browseJson = await browseRes.json();
+    assert.equal(browseRes.status, 200);
+    const bottleItem = browseJson.data.items.find((i) => i._id === createdId);
+    assert.ok(bottleItem, "Created Cloudinary item should appear in search results");
+    assert.equal(bottleItem.image, expectedSecureUrl);
+
+    const detailRes = await fetch(`${baseUrl}/api/items/found/${createdId}`);
+    const detailJson = await detailRes.json();
+    assert.equal(detailRes.status, 200);
+    assert.equal(detailJson.data.item.image, expectedSecureUrl);
+  } finally {
+    cloudinary.uploader.upload_stream = origUploadStream;
+    if (prevEnv.name === undefined) delete process.env.CLOUDINARY_CLOUD_NAME;
+    else process.env.CLOUDINARY_CLOUD_NAME = prevEnv.name;
+    if (prevEnv.key === undefined) delete process.env.CLOUDINARY_API_KEY;
+    else process.env.CLOUDINARY_API_KEY = prevEnv.key;
+    if (prevEnv.secret === undefined) delete process.env.CLOUDINARY_API_SECRET;
+    else process.env.CLOUDINARY_API_SECRET = prevEnv.secret;
+  }
+});

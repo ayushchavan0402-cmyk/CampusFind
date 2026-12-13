@@ -82,7 +82,7 @@
         return `
           <article class="item-card">
             <div class="item-card-media">
-              <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(item.image))}" alt="${window.UI.escapeHtml(item.itemName)}" class="${item.blurPhoto ? "img-blurred" : ""}">
+              <img src="${window.UI.escapeHtml(window.UI.itemImageUrl(item.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${window.UI.escapeHtml(item.itemName)}" class="${item.image && item.blurPhoto ? "img-blurred" : ""}">
               <div class="item-card-badge" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <span class="badge badge-${isFound ? "found" : "lost"}">${isFound ? "FOUND" : "LOST"}</span>
                 ${showStatusBadge ? window.UI.statusBadge(item.status) : ""}
@@ -116,6 +116,7 @@
       .join("");
 
     grid.innerHTML = html;
+    window.UI.bindImageFallbacks(grid);
 
     grid.querySelectorAll(".view-detail-btn").forEach((btn) => {
       btn.addEventListener("click", () => openItemDetail(btn.dataset.type, btn.dataset.id));
@@ -188,7 +189,7 @@
         <div class="grid grid-2" style="gap:20px;align-items:start;">
           <div>
             <div style="overflow:hidden;border-radius:var(--radius-md);border:1px solid var(--border);">
-              <img src="${escapeHtml(itemImageUrl(item.image))}" alt="${escapeHtml(item.itemName)}" class="${item.blurPhoto ? "img-blurred" : ""}" style="width:100%;max-height:280px;object-fit:cover;">
+              <img src="${escapeHtml(itemImageUrl(item.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${escapeHtml(item.itemName)}" class="${item.image && item.blurPhoto ? "img-blurred" : ""}" style="width:100%;max-height:280px;object-fit:cover;">
             </div>
             ${
               item.blurPhoto
@@ -257,6 +258,7 @@
             : ""
         }
       `;
+      window.UI.bindImageFallbacks(modal);
 
       const detailClaimBtn = modal.querySelector("#detailClaimBtn");
       if (detailClaimBtn) {

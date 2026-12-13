@@ -279,7 +279,7 @@
                       ? `<div style="margin-top:10px;">
                           <div style="font-size:0.78rem;font-weight:600;margin-bottom:4px;">Uploaded Proof:</div>
                           <a href="${escapeHtml(c.proofFile)}" target="_blank" rel="noopener noreferrer">
-                            <img src="${escapeHtml(c.proofFile)}" alt="Claimant proof" style="max-height:110px;border-radius:8px;border:1px solid var(--border);">
+                            <img src="${escapeHtml(c.proofFile)}" data-fallback-src="/images/placeholder-item.svg" alt="Claimant proof" style="max-height:110px;border-radius:8px;border:1px solid var(--border);">
                           </a>
                         </div>`
                       : ""
@@ -307,7 +307,7 @@
                 <div style="padding:14px;background:var(--surface-muted);border-radius:var(--radius-md);">
                   <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Found Item &amp; Private Hidden Details (Clear Photo)</div>
                   <div style="display:flex;gap:12px;align-items:start;">
-                    <img src="${escapeHtml(itemImageUrl(c.foundItem?.image))}" alt="${escapeHtml(c.foundItem?.itemName || "Item")}" style="width:96px;height:96px;border-radius:8px;object-fit:cover;border:1px solid var(--border);">
+                    <img src="${escapeHtml(itemImageUrl(c.foundItem?.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${escapeHtml(c.foundItem?.itemName || "Item")}" style="width:96px;height:96px;border-radius:8px;object-fit:cover;border:1px solid var(--border);">
                     <div style="font-size:0.85rem;">
                       <div><strong>Category:</strong> ${escapeHtml(c.foundItem?.category || "—")}</div>
                       <div><strong>Found At:</strong> ${escapeHtml(c.foundItem?.location || "—")}</div>
@@ -417,7 +417,7 @@
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${escapeHtml(itemImageUrl(i.image))}" alt="${escapeHtml(i.itemName)}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;">
+                    <img src="${escapeHtml(itemImageUrl(i.image))}" data-fallback-src="/images/placeholder-item.svg" alt="${escapeHtml(i.itemName)}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;">
                     <div>
                       <div style="font-weight:600;">${escapeHtml(i.itemName)}</div>
                       <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(i.category)} • ${escapeHtml(i.location)} • ${formatDate(i.dateFound)}</div>
